@@ -736,165 +736,12 @@
   </button>
 </div>
 
-<!-- #ED75E0 player -->
-<style>
-  .ed-player {
-    position: fixed;
-    right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
-    bottom: calc(var(--gutter) + env(safe-area-inset-bottom, 0px));
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-    font-family: var(--sans);
-  }
-
-  .ed-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: var(--tap);
-    padding: 0 18px 0 14px;
-    border: 1px solid var(--stroke-primary);
-    border-radius: var(--r-pill);
-    background: var(--mat-regular);
-    -webkit-backdrop-filter: var(--hark-blur);
-    backdrop-filter: var(--hark-blur);
-    box-shadow: var(--hark-shadow);
-    color: var(--text-primary);
-    font: var(--weight-medium) var(--size-small)/1 var(--sans);
-    letter-spacing: 0.01em;
-    cursor: pointer;
-    transition:
-      border-color var(--dur-quick) var(--ease-out),
-      background var(--dur-quick) var(--ease-out);
-  }
-  .ed-pill:hover {
-    background: color-mix(in srgb, var(--mat-regular) 100%, var(--hover-wash));
-    border-color: #ed75e0;
-  }
-  .ed-pill:focus-visible {
-    outline: 2px solid #ed75e0;
-    outline-offset: 2px;
-  }
-
-  .ed-dot {
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #ed75e0;
-  }
-  .ed-player.is-playing .ed-dot {
-    animation: ed-pulse 1.4s var(--ease-out) infinite;
-  }
-  @keyframes ed-pulse {
-    0% {
-      box-shadow: 0 0 0 0 rgb(237 117 224 / 0.6);
-    }
-    100% {
-      box-shadow: 0 0 0 8px rgb(237 117 224 / 0);
-    }
-  }
-
-  .ed-icon {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    display: grid;
-    place-items: center;
-  }
-  .ed-icon svg {
-    width: 12px;
-    height: 12px;
-    fill: currentColor;
-    display: block;
-  }
-  .ed-icon .ed-pause {
-    display: none;
-  }
-  .ed-player.is-playing .ed-icon .ed-play {
-    display: none;
-  }
-  .ed-player.is-playing .ed-icon .ed-pause {
-    display: block;
-  }
-
-  .ed-label {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ed-card {
-    width: 320px;
-    max-width: calc(100vw - 2 * var(--gutter));
-    border-radius: var(--r-s);
-    overflow: hidden;
-    box-shadow: var(--hark-shadow);
-    opacity: 0;
-    transform: translateY(8px);
-    pointer-events: none;
-    transition:
-      opacity 240ms var(--ease-out),
-      transform 240ms var(--ease-out);
-  }
-  .ed-card iframe {
-    display: block;
-    border: 0;
-  }
-  .ed-player.is-open .ed-card {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ed-card {
-      transition: none;
-    }
-    .ed-player.is-playing .ed-dot {
-      animation: none;
-    }
-  }
-</style>
-
-<div class="ed-player" id="ed-player">
-  <div class="ed-card" aria-hidden="true"><div id="ed-embed"></div></div>
-  <button
-    class="ed-pill"
-    id="ed-pill"
-    type="button"
-    aria-pressed="false"
-    aria-label="Play #ED75E0 by Ekomobong"
-  >
-    <span class="ed-dot" aria-hidden="true"></span>
-    <span class="ed-icon" aria-hidden="true">
-      <svg class="ed-play" viewBox="0 0 12 12">
-        <path d="M2.5 1.2v9.6L10.5 6z" />
-      </svg>
-      <svg class="ed-pause" viewBox="0 0 12 12">
-        <path d="M2 1h3v10H2zM7 1h3v10H7z" />
-      </svg>
-    </span>
-    <span class="ed-label">#ED75E0</span>
-  </button>
-</div>
-
 <script>
   (function () {
     var player = document.getElementById("ed-player");
     var pill = document.getElementById("ed-pill");
-    var card = player.querySelector(".ed-card");
+    var label = document.getElementById("ed-label");
     var controller = null;
-
-    function setPlaying(playing) {
-      player.classList.toggle("is-playing", playing);
-      pill.setAttribute("aria-pressed", String(playing));
-      pill.setAttribute(
-        "aria-label",
-        (playing ? "Pause" : "Play") + " #ED75E0 by Ekomobong",
-      );
-    }
 
     window.onSpotifyIframeApiReady = function (IFrameAPI) {
       IFrameAPI.createController(
@@ -907,15 +754,17 @@
         function (c) {
           controller = c;
           c.addListener("playback_update", function (e) {
-            setPlaying(!e.data.isPaused);
+            var paused = e.data.isPaused;
+            player.classList.toggle("playing", !paused);
+            label.innerHTML =
+              (paused ? "&#9654;" : "&#10074;&#10074;") + " #ED75E0";
           });
         },
       );
     };
 
     pill.addEventListener("click", function () {
-      player.classList.add("is-open");
-      card.setAttribute("aria-hidden", "false");
+      player.classList.add("open");
       if (controller) controller.togglePlay();
     });
   })();
