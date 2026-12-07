@@ -653,9 +653,122 @@
   </body>
 </html>
 
+<style>
+  #ed-player {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  #ed-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border: 1px solid rgba(237, 117, 224, 0.45);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background 0.2s;
+  }
+
+  #ed-pill:hover {
+    border-color: #ed75e0;
+    background: rgba(237, 117, 224, 0.08);
+  }
+
+  #ed-dot {
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ed75e0;
+  }
+
+  #ed-player.open #ed-dot {
+    animation: ed-pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes ed-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(237, 117, 224, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 0 5px rgba(237, 117, 224, 0);
+    }
+  }
+
+  #ed-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    line-height: 1;
+  }
+
+  .ed-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    font-size: 0.8em;
+    line-height: 1;
+  }
+
+  #ed-card {
+    width: 100%;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      max-height 0.35s ease,
+      opacity 0.25s ease;
+  }
+
+  #ed-player.open #ed-card {
+    max-height: 100px;
+    opacity: 1;
+  }
+
+  #ed-card iframe {
+    display: block;
+    width: 100%;
+    height: 80px;
+    border: 0;
+    border-radius: 12px;
+  }
+</style>
+
 <div id="ed-player">
-  <div id="ed-card"><div id="ed-embed"></div></div>
-  <button id="ed-pill" type="button" aria-label="Play #ED75E0 by Ekomobong">
+  <div id="ed-card">
+    <iframe
+      src="https://open.spotify.com/embed/track/0xMZO1E43jaT6eWk07RbXX?utm_source=generator&theme=0"
+      allow="
+        autoplay;
+        clipboard-write;
+        encrypted-media;
+        fullscreen;
+        picture-in-picture;
+      "
+      title="#ED75E0 by Ekomobong on Spotify"
+    ></iframe>
+  </div>
+  <button
+    id="ed-pill"
+    type="button"
+    aria-expanded="false"
+    aria-controls="ed-card"
+  >
     <span id="ed-dot"></span>
     <span id="ed-label"><span class="ed-ico">&#9654;</span>#ED75E0</span>
   </button>
@@ -665,41 +778,12 @@
   (function () {
     var player = document.getElementById("ed-player");
     var pill = document.getElementById("ed-pill");
-    var label = document.getElementById("ed-label");
-    var controller = null;
-
-    window.onSpotifyIframeApiReady = function (IFrameAPI) {
-      IFrameAPI.createController(
-        document.getElementById("ed-embed"),
-        {
-          uri: "spotify:track:0xMZO1E43jaT6eWk07RbXX",
-          width: "100%",
-          height: 80,
-        },
-        function (c) {
-          controller = c;
-          c.addListener("playback_update", function (e) {
-            var paused = e.data.isPaused;
-            player.classList.toggle("playing", !paused);
-            label.innerHTML =
-              '<span class="ed-ico">' +
-              (paused ? "&#9654;" : "&#10074;&#10074;") +
-              "</span>#ED75E0";
-            pill.setAttribute(
-              "aria-label",
-              (paused ? "Play" : "Pause") + " #ED75E0 by Ekomobong",
-            );
-          });
-        },
-      );
-    };
+    var icon = pill.querySelector(".ed-ico");
 
     pill.addEventListener("click", function () {
-      player.classList.add("open");
-      if (controller) controller.togglePlay();
+      var open = player.classList.toggle("open");
+      pill.setAttribute("aria-expanded", open);
+      icon.innerHTML = open ? "&#10005;" : "&#9654;";
     });
   })();
 </script>
-<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
-
-```
