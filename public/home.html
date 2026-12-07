@@ -652,3 +652,121 @@
     <script src="/hark.js"></script>
   </body>
 </html>
+
+<!-- #ED75E0 player -->
+<style>
+  #ed-player {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9999;
+    font-family: inherit;
+  }
+  #ed-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border: 1px solid rgba(237, 117, 224, 0.35);
+    border-radius: 999px;
+    background: #0d0d0d;
+    color: #fff;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+  #ed-pill:hover {
+    transform: translateY(-2px);
+    border-color: #ed75e0;
+  }
+  #ed-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ed75e0;
+  }
+  #ed-player.playing #ed-dot {
+    animation: ed-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes ed-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(237, 117, 224, 0.7);
+    }
+    50% {
+      box-shadow: 0 0 0 7px rgba(237, 117, 224, 0);
+    }
+  }
+  #ed-card {
+    position: absolute;
+    right: 0;
+    bottom: 56px;
+    width: 320px;
+    border-radius: 12px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+  #ed-player.open #ed-card {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  @media (max-width: 480px) {
+    #ed-card {
+      width: calc(100vw - 40px);
+    }
+  }
+</style>
+
+<div id="ed-player">
+  <div id="ed-card"><div id="ed-embed"></div></div>
+  <button id="ed-pill" aria-label="Play #ED75E0 by Ekomobong">
+    <span id="ed-dot"></span>
+    <span id="ed-label">&#9654; #ED75E0</span>
+  </button>
+</div>
+
+<script>
+  (function () {
+    var player = document.getElementById("ed-player");
+    var pill = document.getElementById("ed-pill");
+    var label = document.getElementById("ed-label");
+    var controller = null;
+
+    window.onSpotifyIframeApiReady = function (IFrameAPI) {
+      IFrameAPI.createController(
+        document.getElementById("ed-embed"),
+        {
+          uri: "spotify:track:0xMZO1E43jaT6eWk07RbXX",
+          width: "100%",
+          height: 80,
+        },
+        function (c) {
+          controller = c;
+          c.addListener("playback_update", function (e) {
+            var paused = e.data.isPaused;
+            player.classList.toggle("playing", !paused);
+            label.innerHTML =
+              (paused ? "&#9654;" : "&#10074;&#10074;") + " #ED75E0";
+          });
+        },
+      );
+    };
+
+    pill.addEventListener("click", function () {
+      player.classList.add("open");
+      if (controller) controller.togglePlay();
+    });
+  })();
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
