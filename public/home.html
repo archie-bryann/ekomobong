@@ -699,6 +699,7 @@
   }
 
   #ed-dot {
+    display: block;
     flex-shrink: 0;
     width: 9px;
     height: 9px;
@@ -723,18 +724,33 @@
   #ed-label {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     line-height: 1;
   }
 
   .ed-ico {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1em;
-    height: 1em;
-    font-size: 0.8em;
+    display: block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+  }
+
+  .ed-ico svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ed-txt {
+    display: block;
     line-height: 1;
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    .ed-txt {
+      transform: translateY(0.07em);
+    }
   }
 
   #ed-card {
@@ -796,7 +812,10 @@
     aria-controls="ed-card"
   >
     <span id="ed-dot"></span>
-    <span id="ed-label"><span class="ed-ico">&#9654;</span>#ED75E0</span>
+    <span id="ed-label">
+      <span class="ed-ico"></span>
+      <span class="ed-txt">#ED75E0</span>
+    </span>
   </button>
 </div>
 
@@ -806,10 +825,17 @@
     var pill = document.getElementById("ed-pill");
     var icon = pill.querySelector(".ed-ico");
 
+    var PLAY =
+      '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 0.8 L9.2 5 L2 9.2 Z" fill="currentColor"/></svg>';
+    var CLOSE =
+      '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+    icon.innerHTML = PLAY;
+
     pill.addEventListener("click", function () {
       var open = player.classList.toggle("open");
       pill.setAttribute("aria-expanded", open);
-      icon.innerHTML = open ? "&#10005;" : "&#9654;";
+      icon.innerHTML = open ? CLOSE : PLAY;
     });
   })();
 </script>
